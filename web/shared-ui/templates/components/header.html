@@ -1,0 +1,118 @@
+<header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex h-16 items-center justify-between gap-4">
+      <div class="flex items-center gap-8">
+        <a href="{% url 'public_website:home' %}" class="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-navy focus-visible:ring-offset-2 rounded-md">
+          <span class="flex h-8 w-8 items-center justify-center rounded-md bg-brand-navy text-white shadow-sm">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              <circle cx="12" cy="13.5" r="1.5" fill="#0D9488" stroke="none"></circle>
+            </svg>
+          </span>
+          <span class="text-lg font-bold tracking-tight text-brand-navy">Jobs<span class="text-brand-teal">vai</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          <a href="{% url 'public_website:home' %}"
+             class="{% if request.resolver_match.app_name == 'public_website' %}nav-link-active{% else %}nav-link{% endif %}">
+            Browse Jobs
+          </a>
+          {% if user.is_authenticated %}
+            {% if user.role == 'candidate' %}
+              <a href="{% url 'candidate_panel:overview' %}"
+                 class="{% if request.resolver_match.app_name == 'candidate_panel' %}nav-link-active{% else %}nav-link{% endif %}">
+                My Applications
+              </a>
+            {% elif user.role == 'employer' %}
+              <a href="{% url 'employer_panel:overview' %}"
+                 class="{% if request.resolver_match.app_name == 'employer_panel' %}nav-link-active{% else %}nav-link{% endif %}">
+                Employer Dashboard
+              </a>
+            {% endif %}
+            {% if user.is_staff %}
+              <a href="{% url 'admin:index' %}" class="nav-link">Admin</a>
+            {% endif %}
+          {% endif %}
+        </nav>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3">
+        {% if user.is_authenticated %}
+          <div class="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3">
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand-navy text-xs font-semibold uppercase text-white">
+              {{ user.username|slice:":1" }}
+            </span>
+            <span class="text-sm font-medium text-slate-700">{{ user.username }}</span>
+            <span class="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+              {{ user.get_role_display }}
+            </span>
+          </div>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-outline btn-sm">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-outline py-2">Sign in</a>
+          <a href="{% url 'register' %}" class="btn-primary py-2">Create account</a>
+        {% endif %}
+      </div>
+
+      <button id="mobile-menu-toggle"
+              type="button"
+              class="inline-flex items-center justify-center rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden"
+              aria-controls="mobile-menu"
+              aria-expanded="false"
+              aria-label="Toggle navigation menu">
+        <svg id="menu-icon-open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <svg id="menu-icon-close" class="hidden h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white md:hidden">
+    <div class="space-y-1 px-4 py-3">
+      <a href="{% url 'public_website:home' %}"
+         class="block rounded-md px-3 py-2 text-sm font-medium {% if request.resolver_match.app_name == 'public_website' %}bg-blue-50 text-brand-navy{% else %}text-slate-700 hover:bg-slate-50 hover:text-brand-navy{% endif %}">
+        Browse Jobs
+      </a>
+      {% if user.is_authenticated %}
+        {% if user.role == 'candidate' %}
+          <a href="{% url 'candidate_panel:overview' %}"
+             class="block rounded-md px-3 py-2 text-sm font-medium {% if request.resolver_match.app_name == 'candidate_panel' %}bg-blue-50 text-brand-navy{% else %}text-slate-700 hover:bg-slate-50 hover:text-brand-navy{% endif %}">
+            My Applications
+          </a>
+        {% elif user.role == 'employer' %}
+          <a href="{% url 'employer_panel:overview' %}"
+             class="block rounded-md px-3 py-2 text-sm font-medium {% if request.resolver_match.app_name == 'employer_panel' %}bg-blue-50 text-brand-navy{% else %}text-slate-700 hover:bg-slate-50 hover:text-brand-navy{% endif %}">
+            Employer Dashboard
+          </a>
+        {% endif %}
+        {% if user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="block rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-brand-navy">
+            Admin
+          </a>
+        {% endif %}
+        <div class="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
+          <div class="flex items-center justify-between px-3 py-1 text-xs text-slate-500">
+            <span>Signed in as <strong class="text-slate-800">{{ user.username }}</strong></span>
+            <span class="badge-slate">{{ user.get_role_display }}</span>
+          </div>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-outline w-full">Sign out</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
+          <a href="{% url 'login' %}" class="btn-outline w-full">Sign in</a>
+          <a href="{% url 'register' %}" class="btn-primary w-full">Create account</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</header>

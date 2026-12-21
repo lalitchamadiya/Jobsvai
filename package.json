@@ -1,0 +1,14 @@
+{
+  "name": "jobsvai-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Frontend asset build pipeline for Jobsvai",
+  "scripts": {
+    "css:build": "tailwindcss -i ./web/shared-ui/static/src/input.css -o ./web/shared-ui/static/css/app.css --minify",
+    "css:watch": "tailwindcss -i ./web/shared-ui/static/src/input.css -o ./web/shared-ui/static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
+
