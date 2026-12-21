@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Jobsvai — Find your next role{% endblock %}
+
+{% block content %}
+<section class="border-b border-slate-200 bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <p class="inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-brand-teal ring-1 ring-inset ring-teal-600/20">
+      Verified employers only
+    </p>
+    <h1 class="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+      Find a role that moves you forward.
+    </h1>
+    <p class="mt-3 max-w-2xl text-base text-slate-600">
+      Search open positions from verified companies and manage every application from one clean workspace.
+    </p>
+
+    <form action="{% url 'public_website:home' %}" method="get"
+          class="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
+      <div class="grid gap-3 md:grid-cols-[1.2fr_1fr_auto]">
+        <div>
+          <label class="sr-only" for="q">Job title, company, or keyword</label>
+          <input id="q" name="q" value="{{ query }}" placeholder="Job title, company, or keyword" />
+        </div>
+        <div>
+          <label class="sr-only" for="location">Location</label>
+          <input id="location" name="location" value="{{ location_query }}" placeholder="City, country, or remote" />
+        </div>
+        <button class="btn-primary px-6" type="submit">Search jobs</button>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <div class="w-full sm:w-44">
+          <label class="sr-only" for="work_mode">Work mode</label>
+          <select id="work_mode" name="work_mode" class="py-2 text-xs">
+            <option value="">All work modes</option>
+            {% for value, label in work_mode_choices %}
+              <option value="{{ value }}" {% if work_mode == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="w-full sm:w-48">
+          <label class="sr-only" for="employment_type">Employment type</label>
+          <select id="employment_type" name="employment_type" class="py-2 text-xs">
+            <option value="">All job types</option>
+            {% for value, label in employment_type_choices %}
+              <option value="{{ value }}" {% if employment_type == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% if has_filters %}
+          <a href="{% url 'public_website:home' %}" class="text-xs font-semibold text-slate-600 underline hover:text-brand-navy">
+            Clear filters
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 sm:py-12">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h2 class="text-2xl font-bold tracking-tight text-slate-900">Open positions</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        {{ total_jobs }} matching role{{ total_jobs|pluralize }}{% if has_filters %} for your search{% endif %}
+      </p>
+    </div>
+    {% if not user.is_authenticated or user.role == 'employer' %}
+      <a href="{% if user.is_authenticated %}{% url 'employer_panel:overview' %}{% else %}{% url 'register' %}{% endif %}"
+         class="text-sm font-semibold text-brand-navy hover:underline">
+        Hiring? Post a job &rarr;
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="mt-6 grid gap-5 md:grid-cols-2">
+    {% for job in jobs %}
+      <article class="page-card flex flex-col p-6 transition-shadow hover:shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <a href="{% url 'public_website:job_detail' job.slug %}"
+               class="text-lg font-semibold text-slate-900 transition-colors hover:text-brand-navy hover:underline">
+              {{ job.title }}
+            </a>
+            <p class="mt-1 text-sm font-medium text-slate-700">
+              {{ job.company.name }}
+              {% if job.company.is_verified %}
+                <span class="ml-1 inline-flex items-center text-brand-teal" title="Verified company">
+                  <svg class="inline h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                  </svg>
+                  <span class="sr-only">Verified</span>
+                </span>
+              {% endif %}
+            </p>
+          </div>
+          {% if job.is_featured %}
+            <span class="badge-amber shrink-0">Featured</span>
+          {% endif %}
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-2">
+          <span class="badge-slate">{{ job.location }}</span>
+          <span class="badge-blue">{{ job.get_work_mode_display }}</span>
+          <span class="badge-slate">{{ job.get_employment_type_display }}</span>
+          <span class="badge-slate">{{ job.get_experience_level_display }}</span>
+        </div>
+
+        {% if job.salary_min or job.salary_max %}
+          <p class="mt-3 text-sm font-semibold text-slate-800">
+            {{ job.currency }}
+            {% if job.salary_min and job.salary_max %}
+              {{ job.salary_min|floatformat:0 }} – {{ job.salary_max|floatformat:0 }}
+            {% elif job.salary_min %}
+              From {{ job.salary_min|floatformat:0 }}
+            {% else %}
+              Up to {{ job.salary_max|floatformat:0 }}
+            {% endif %}
+          </p>
+        {% endif %}
+
+        <p class="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
+          {{ job.description|truncatewords:32 }}
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <span class="text-xs text-slate-500">Posted {{ job.created_at|timesince }} ago</span>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'public_website:job_detail' job.slug %}" class="btn-outline btn-sm">View details</a>
+            {% if user.is_authenticated and user.role == 'candidate' %}
+              {% if job.id in applied_job_ids %}
+                <span class="badge-emerald">Applied</span>
+              {% else %}
+                <a href="{% url 'public_website:job_detail' job.slug %}#apply" class="btn-primary btn-sm">Apply now</a>
+              {% endif %}
+            {% elif not user.is_authenticated %}
+              <a href="{% url 'login' %}?next={% url 'public_website:job_detail' job.slug %}" class="btn-primary btn-sm">
+                Sign in to apply
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center md:col-span-2">
+        <h3 class="text-base font-semibold text-slate-900">No matching jobs found</h3>
+        <p class="mt-1.5 text-sm text-slate-600">
+          {% if has_filters %}
+            Try broadening your keywords or clearing your active filters.
+          {% else %}
+            Check back soon as verified employers publish new openings.
+          {% endif %}
+        </p>
+        {% if has_filters %}
+          <a href="{% url 'public_website:home' %}" class="btn-outline btn-sm mt-4">Reset filters</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <nav class="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if location_query %}&location={{ location_query|urlencode }}{% endif %}{% if work_mode %}&work_mode={{ work_mode|urlencode }}{% endif %}{% if employment_type %}&employment_type={{ employment_type|urlencode }}{% endif %}"
+           class="btn-outline btn-sm">Previous</a>
+      {% endif %}
+      <span class="px-3 text-sm text-slate-600">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if location_query %}&location={{ location_query|urlencode }}{% endif %}{% if work_mode %}&work_mode={{ work_mode|urlencode }}{% endif %}{% if employment_type %}&employment_type={{ employment_type|urlencode }}{% endif %}"
+           class="btn-outline btn-sm">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

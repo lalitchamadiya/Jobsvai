@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page not found — Jobsvai{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-md text-center">
+    <p class="text-sm font-semibold text-brand-teal">404</p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Page not found</h1>
+    <p class="mt-3 text-sm text-slate-600">The page or job listing you are looking for may have moved or is no longer available.</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <a href="{% url 'public_website:home' %}" class="btn-primary">Browse jobs</a>
+      <a href="javascript:history.back()" class="btn-outline">Go back</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
