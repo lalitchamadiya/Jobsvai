@@ -7,7 +7,8 @@ TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
 
 env = environ.Env(
     DEBUG=(bool, False),
-    ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
+    ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1", ".vercel.app"]),
+    CSRF_TRUSTED_ORIGINS=(list, ["https://*.vercel.app"]),
 )
 
 env_file = BASE_DIR / ".env"
@@ -16,7 +17,8 @@ if env_file.exists():
 
 SECRET_KEY = env("SECRET_KEY", default="dev-insecure-change-me-before-production")
 DEBUG = env("DEBUG", default=True)
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", ".vercel.app"])
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=["https://*.vercel.app"])
 
 INSTALLED_APPS = [
     "django.contrib.admin",
